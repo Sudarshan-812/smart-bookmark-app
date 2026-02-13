@@ -1,7 +1,7 @@
 'use client'
 import { createClient } from '@/utils/supabase/client'
 import { useEffect, useState, useRef } from 'react'
-import { Plus, ExternalLink, Trash2, Search, LogOut, Loader2, Link as LinkIcon, Clock, Check } from 'lucide-react'
+import { Plus, ExternalLink, Trash2, Search, LogOut, Loader2, Link as LinkIcon, Clock, Check, Bookmark, Github, Mail, Linkedin, Twitter } from 'lucide-react'
 
 const supabase = createClient()
 
@@ -195,7 +195,7 @@ export default function Dashboard({ user }: { user: any }) {
                     placeholder="Title"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-50 border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white focus:border-black transition-all"
+                    className="w-full px-4 py-3 bg-gray-50 border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-0.5 focus:ring-black focus:bg-white focus:border-black transition-all"
                     disabled={isAdding}
                   />
                 </div>
@@ -206,7 +206,7 @@ export default function Dashboard({ user }: { user: any }) {
                     placeholder="https://example.com"
                     value={newUrl}
                     onChange={(e) => setNewUrl(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-gray-50 border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:bg-white focus:border-black transition-all"
+                    className="w-full pl-12 pr-4 py-3 bg-gray-50 border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-0.5 focus:ring-black focus:bg-white focus:border-black transition-all"
                     disabled={isAdding}
                   />
                 </div>
@@ -219,7 +219,7 @@ export default function Dashboard({ user }: { user: any }) {
                     <Loader2 className="animate-spin" size={18} />
                   ) : (
                     <>
-                      <Plus size={18} />
+                      <Bookmark size={18} />
                       <span>Add Bookmark</span>
                     </>
                   )}
@@ -238,22 +238,22 @@ export default function Dashboard({ user }: { user: any }) {
                   placeholder="Search bookmarks..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-white border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:border-black transition-all"
+                  className="w-full pl-12 pr-4 py-3 bg-white border-2 border-black/20 rounded-xl text-black placeholder:text-gray-400 focus:outline-none focus:ring-0.5 focus:ring-black focus:border-black transition-all"
                 />
               </div>
             </div>
           )}
 
-          {/* Bookmarks List */}
-          <div className="space-y-3">
+          {/* Bookmarks Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredBookmarks.length === 0 && searchQuery && (
-              <div className="text-center py-12 text-gray-400">
+              <div className="col-span-full text-center py-12 text-gray-400">
                 No bookmarks found matching "{searchQuery}"
               </div>
             )}
             
             {filteredBookmarks.length === 0 && !searchQuery && bookmarks.length === 0 && (
-              <div className="text-center py-16 animate-in fade-in duration-1000">
+              <div className="col-span-full text-center py-16 animate-in fade-in duration-1000">
                 <div className="mb-4 inline-flex p-4 bg-gray-100 rounded-2xl">
                   <LinkIcon size={32} className="text-gray-400" />
                 </div>
@@ -265,48 +265,51 @@ export default function Dashboard({ user }: { user: any }) {
             {filteredBookmarks.map((bookmark, index) => (
               <div
                 key={bookmark.id}
-                className={`group bg-white border-2 border-black/20 rounded-xl p-5 hover:border-black hover:shadow-md transition-all duration-200 animate-in fade-in slide-in-from-bottom-4 ${
+                className={`group relative bg-white border-2 border-black/20 rounded-xl p-5 hover:border-black hover:shadow-lg hover:-translate-y-1 transition-all duration-200 animate-in fade-in slide-in-from-bottom-4 flex flex-col ${
                   justAdded === bookmark.id ? 'ring-2 ring-green-500 border-green-500' : ''
                 }`}
                 style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-gray-900 truncate">
-                        {bookmark.title}
-                      </h3>
-                      {justAdded === bookmark.id && (
-                        <span className="flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
-                          <Check size={12} />
-                          Added
-                        </span>
-                      )}
-                    </div>
-                    <a
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600 transition-colors group/link w-fit"
-                    >
-                      <span className="truncate">{getDomain(bookmark.url)}</span>
-                      <ExternalLink size={14} className="flex-shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                    </a>
-                    {bookmark.created_at && (
-                      <div className="flex items-center gap-1 mt-2 text-xs text-gray-400">
-                        <Clock size={12} />
-                        <span>{getRelativeTime(bookmark.created_at)}</span>
-                      </div>
+                {/* Delete Button - Top Right */}
+                <button
+                  onClick={() => handleDeleteClick(bookmark.id)}
+                  className="absolute top-3 right-3 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                  aria-label="Delete bookmark"
+                >
+                  <Trash2 size={16} />
+                </button>
+
+                {/* Content */}
+                <div className="flex-1 pr-8">
+                  <div className="flex items-start gap-2 mb-2">
+                    <h3 className="font-semibold text-gray-900 line-clamp-2 leading-snug">
+                      {bookmark.title}
+                    </h3>
+                    {justAdded === bookmark.id && (
+                      <span className="flex-shrink-0 flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                        <Check size={10} />
+                      </span>
                     )}
                   </div>
-                  <button
-                    onClick={() => handleDeleteClick(bookmark.id)}
-                    className="flex-shrink-0 p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
-                    aria-label="Delete bookmark"
+                  
+                  <a
+                    href={bookmark.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-600 transition-colors group/link mb-3"
                   >
-                    <Trash2 size={18} />
-                  </button>
+                    <span className="truncate">{getDomain(bookmark.url)}</span>
+                    <ExternalLink size={12} className="flex-shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                  </a>
                 </div>
+
+                {/* Footer  */}
+                {bookmark.created_at && (
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400 pt-3 border-t border-gray-100">
+                    <Clock size={11} />
+                    <span>{getRelativeTime(bookmark.created_at)}</span>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -391,6 +394,53 @@ export default function Dashboard({ user }: { user: any }) {
           </div>
         </div>
       )}
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t-2 border-black/10 bg-white/80 backdrop-blur-sm">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-gray-500">
+              © 2026 Smart Bookmark App. Built with ❤️
+            </p>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://github.com/Sudarshan-812"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-all"
+                aria-label="GitHub"
+              >
+                <Github size={20} />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/sudarshan-kulkarni-3815b83a0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-all"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={20} />
+              </a>
+              <a
+                href="https://x.com/Sudarshan_dev8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-all"
+                aria-label="Twitter"
+              >
+                <Twitter size={20} />
+              </a>
+              <a
+                href="mailto:sudarshan.dev8@gmail.com"
+                className="p-2 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-all"
+                aria-label="Email"
+              >
+                <Mail size={20} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

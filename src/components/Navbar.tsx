@@ -35,7 +35,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
             
             {/* GitHub Link with Text and Icon */}
             <a 
-              href="https://github.com/Sudarshan-Kulkarni" 
+              href="https://github.com/Sudarshan-812/smart-bookmark-app" 
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-3 py-1.5 text-gray-500 hover:text-black hover:bg-gray-100 rounded-full transition-all border border-transparent hover:border-gray-200"
@@ -68,7 +68,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
                       {user?.user_metadata?.full_name?.split(' ')[0] || 'User'}
                     </span>
                     <span className="text-[10px] text-gray-500 font-medium leading-none mt-0.5">
-                      Free Plan
+                      
                     </span>
                   </div>
                 </div>
