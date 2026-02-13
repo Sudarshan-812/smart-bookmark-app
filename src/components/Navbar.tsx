@@ -33,15 +33,16 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
           {/* --- RIGHT: ACTIONS --- */}
           <div className="flex items-center gap-3 md:gap-4">
             
-            {/* GitHub Icon Link (Always visible or conditional) */}
+            {/* GitHub Link with Text and Icon */}
             <a 
               href="https://github.com/Sudarshan-Kulkarni" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="p-2 text-gray-500 hover:text-black hover:bg-gray-100 rounded-full transition-all"
-              title="View GitHub"
+              className="flex items-center gap-2 px-3 py-1.5 text-gray-500 hover:text-black hover:bg-gray-100 rounded-full transition-all border border-transparent hover:border-gray-200"
+              title="View GitHub Repository"
             >
-              <Github size={20} />
+              <Github size={18} />
+              <span className="text-sm font-semibold hidden sm:inline">Github Repo</span>
             </a>
 
             {user && onLogout ? (
