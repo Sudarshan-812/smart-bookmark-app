@@ -1,23 +1,28 @@
 'use client'
+
 import { createClient } from '@/utils/supabase/client'
 import { useEffect, useState } from 'react'
-import Dashboard from '@/components/Dashboard' // Import the new component
+import Dashboard from '@/components/Dashboard'
+import Login from '@/components/login'
+import Navbar from '@/components/Navbar'
 
 export default function Home() {
   const supabase = createClient()
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
 
+  // --- AUTH SESSION MANAGEMENT ---
   useEffect(() => {
-    // Check active session
     const getUser = async () => {
+      // Small artificial delay to ensure the browser is ready for the fade-in
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
       setLoading(false)
     }
     getUser()
 
-    // Listen for login/logout
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
     })
@@ -26,10 +31,24 @@ export default function Home() {
   }, [])
 
   const handleLogin = async () => {
-    await supabase.auth.signInWithOAuth({
+    setAuthError(null)
+    setIsLoggingIn(true)
+    
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${location.origin}/auth/callback` },
+      options: { 
+        redirectTo: `${location.origin}/auth/callback`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        },
+      },
     })
+    
+    if (error) {
+      setAuthError(error.message)
+      setIsLoggingIn(false)
+    }
   }
 
   const handleLogout = async () => {
@@ -37,39 +56,32 @@ export default function Home() {
     setUser(null)
   }
 
-  if (loading) return <div className="p-10 text-center">Loading...</div>
+  // --- 1. INITIAL LOADING STATE (Invisible) ---
+  // Returns a blank white screen to allow the UI to fade in smoothly once ready.
+  if (loading) {
+    return <div className="min-h-screen bg-white" />
+  }
 
-  return (
-    <main className="min-h-screen bg-gray-100 p-4">
-      {/* Header */}
-      <nav className="flex justify-between items-center max-w-4xl mx-auto py-4 border-b border-gray-300 mb-8">
-        <h1 className="text-2xl font-bold text-gray-800">Smart Bookmarks</h1>
-        {user ? (
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600 hidden sm:block">{user.email}</span>
-            <button onClick={handleLogout} className="text-red-600 font-semibold hover:underline">
-              Sign Out
-            </button>
-          </div>
-        ) : null}
-      </nav>
-
-      {/* Main Content */}
-      {user ? (
-        <Dashboard user={user} />
-      ) : (
-        <div className="flex flex-col items-center justify-center mt-20">
-          <h2 className="text-3xl font-bold mb-4 text-gray-800">Welcome Back</h2>
-          <p className="text-gray-600 mb-8">Login to manage your private bookmarks.</p>
-          <button
-            onClick={handleLogin}
-            className="bg-white text-gray-800 font-bold py-3 px-6 rounded shadow border hover:bg-gray-50 flex items-center gap-2"
-          >
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="G" />
-            Sign in with Google
-          </button>
+  // --- 2. LOGGED IN STATE ---
+  if (user) {
+    return (
+      <main className="min-h-screen bg-[#FAFAFA] animate-in fade-in duration-700 fill-mode-forwards">
+        <Navbar user={user} onLogout={handleLogout} />
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 fill-mode-backwards">
+          <Dashboard user={user} />
         </div>
-      )}
-    </main>
+      </main>
+    )
+  }
+
+  // --- 3. LOGGED OUT STATE ---
+  return (
+    <div className="animate-in fade-in duration-1000 fill-mode-forwards">
+      <Login 
+        onLogin={handleLogin} 
+        isLoading={isLoggingIn} 
+        error={authError} 
+      />
+    </div>
   )
 }
