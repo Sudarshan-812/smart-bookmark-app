@@ -23,7 +23,6 @@ Wanted to make something clean and fast that actually feels useful — minimal d
 - Next.js 14 (App Router + Server Actions)
 - Supabase (Auth with Google OAuth, PostgreSQL table, Realtime subscriptions)
 - Tailwind CSS (all styling, hover effects, responsive)
-- Framer Motion (smooth expand/collapse animations)
 - Lucide icons
 
 ## Problems I Ran Into & How I Fixed Them
@@ -44,8 +43,3 @@ Wanted to make something clean and fast that actually feels useful — minimal d
    Wanted to be extra sure User A can't see User B's stuff.  
    Set RLS policy `auth.uid() = user_id` on the table + always insert with `user_id: user.id` + realtime filter on user_id. Tested with two different Google accounts — no overlap.
 
-
-
-1. Clone the repo
-2. `npm install`
-3. Create `.env.local` with your Supabase keys:
