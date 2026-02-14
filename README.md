@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Bookmark App – Abstrabit Micro-Challenge
 
-## Getting Started
+**Live:** https://smart-bookmark-app-orcin.vercel.app/  
+**Repo:** https://github.com/Sudarshan-812/smart-bookmark-app/
 
-First, run the development server:
+Built this in ~2–3 days using exactly the stack they asked for:  
+Next.js (App Router), Supabase (Auth + DB + Realtime), Tailwind CSS.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Wanted to make something clean and fast that actually feels useful — minimal design, instant sync across tabs, and zero nonsense.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features I Implemented
+- Google login only (no email/password fields)
+- Add bookmark (title + URL) with optimistic UI so it feels instant
+- Delete with confirmation popup (didn't want accidental deletes)
+- Bookmarks are 100% private per user (RLS on Supabase)
+- Real-time sync: add something in one tab → shows up immediately in another
+- Quick search by title or URL
+- Relative timestamps ("Just now", "5m ago", etc.)
+- Clean empty state + no-results message
+- Dark theme + subtle grid background + blob accent (wanted it to look like a dev tool)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
+- Next.js 14 (App Router + Server Actions)
+- Supabase (Auth with Google OAuth, PostgreSQL table, Realtime subscriptions)
+- Tailwind CSS (all styling, hover effects, responsive)
+- Framer Motion (smooth expand/collapse animations)
+- Lucide icons
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Problems I Ran Into & How I Fixed Them
 
-## Learn More
+1. **Realtime wasn't syncing across tabs at first**  
+   Kept refreshing manually to see updates. Realized the subscription wasn't filtering by user_id properly.  
+   Fixed by adding `filter: user_id=eq.${user.id}` in the channel. Also enabled replication on the bookmarks table in Supabase dashboard. Added a 30-second polling fallback just in case the websocket drops on Vercel.
 
-To learn more about Next.js, take a look at the following resources:
+2. **Google kept logging me in with the same account after logout**  
+   Super annoying for testing different users in one browser.  
+   It's normal Google behavior — they keep the session alive. Added `prompt: 'select_account'` to force the account picker. For real testing I used two incognito windows or Chrome + Firefox.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Session sometimes disappeared on page refresh in production**  
+   Classic Vercel + Supabase App Router gotcha with cookies.  
+   Switched to `@supabase/ssr` for proper server/client client creation — fixed the cookie handling completely.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Worried about cross-user data leak**  
+   Wanted to be extra sure User A can't see User B's stuff.  
+   Set RLS policy `auth.uid() = user_id` on the table + always insert with `user_id: user.id` + realtime filter on user_id. Tested with two different Google accounts — no overlap.
 
-## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Clone the repo
+2. `npm install`
+3. Create `.env.local` with your Supabase keys:
